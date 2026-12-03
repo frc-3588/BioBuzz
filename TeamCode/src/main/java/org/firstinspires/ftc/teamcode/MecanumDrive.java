@@ -66,13 +66,19 @@ public class MecanumDrive extends OpMode {
     public void driveFieldRelative(double foward, double strafe, double rotate){
         double theta = Math.atan2(foward, strafe);
         double r = Math.hypot(strafe, foward);
-
         theta = AngleUnit.normalizeRadians(theta - 
             imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS));
         double newFoward = r * Math.sin(theta);
         double newStrafe = r * Math.cos(theta);
+        double targetAngle = 0;
+        if(gamepad1.right_bumper ||gamepad1.left_bumper){
+            targetAngle = gamepad1.right_bumper ?  90 : 0;
+            targetAngle = gamepad1.left_bumper ? -90 : 0;
+            targetAngle = Math.toRadians(targetAngle);
+            double error = AngleUnit.normalizeRadians(targetAngle - theta);
+            rotate = Math.copySign(Math.min(1.0, Math.sqrt(Math.abs(error))), error);
+        }
         this.drive(newFoward, newStrafe, rotate);
     }
 
 }
-
