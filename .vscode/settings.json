@@ -1,0 +1,7 @@
+{
+    "java.project.explorer.showNonJavaResources": true,
+    "java.jdt.ls.androidSupport.enabled": "on",
+    "editor.codeActionsOnSave": {
+    "source.organizeImports": "explicit"
+}
+}
