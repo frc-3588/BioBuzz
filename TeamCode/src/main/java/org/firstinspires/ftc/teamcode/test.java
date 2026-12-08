@@ -4,8 +4,8 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 
-@TeleOp(name="TESTY TESTER MCTESTERFACE")
-public class test extends LinearOpMode{
+@Utility(name="TESTY TESTER MCTESTERFACE")
+public class test extends OpMode{
     DcMotorEx shooter1;
 
     @Override
