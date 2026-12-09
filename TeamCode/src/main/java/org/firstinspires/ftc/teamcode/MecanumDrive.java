@@ -39,8 +39,23 @@ public class MecanumDrive extends OpMode {
         double foward = -gamepad1.left_stick_y;
         double strafe = gamepad1.left_stick_x;
         double rotate = gamepad1.right_stick_x;
-
-        this.driveFieldRelative(foward, strafe, rotate);
+        if (gamepad1.a) {
+            imu.resetYaw();
+            telemetry.addData(
+                "Yaw (degrees)",
+                "%.1f",
+                imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES)
+);
+        }
+        if(gamepad1.left_trigger > .5){
+            telemetry.addData("in field oriented mode", "false");
+            drive(foward, strafe, rotate);
+        }
+        else{
+            telemetry.addData("in field oriented mode", "true");
+            this.driveFieldRelative(foward, strafe, rotate);
+        }
+        telemetry.update();
     }
 
     public void drive(double foward, double strafe, double rotate){
