@@ -63,22 +63,30 @@ public class MecanumDrive extends OpMode {
         rightBackMotor.setPower(maxSpeed * (backRightPower / maxPower));
     }
 
-    public void driveFieldRelative(double foward, double strafe, double rotate){
-        double theta = Math.atan2(foward, strafe);
-        double r = Math.hypot(strafe, foward);
-        theta = AngleUnit.normalizeRadians(theta - 
-            imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS));
-        double newFoward = r * Math.sin(theta);
-        double newStrafe = r * Math.cos(theta);
-        double targetAngle = 0;
-        if(gamepad1.right_bumper ||gamepad1.left_bumper){
-            targetAngle = gamepad1.right_bumper ?  90 : 0;
-            targetAngle = gamepad1.left_bumper ? -90 : 0;
-            targetAngle = Math.toRadians(targetAngle);
-            double error = AngleUnit.normalizeRadians(targetAngle - theta);
-            rotate = Math.copySign(Math.min(1.0, Math.sqrt(Math.abs(error))), error);
-        }
-        this.drive(newFoward, newStrafe, rotate);
+    public void driveFieldRelative(double forward, double strafe, double rotate) {
+    double yaw = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
+
+    double theta = Math.atan2(forward, strafe);
+    double r = Math.hypot(strafe, forward);
+    theta = AngleUnit.normalizeRadians(theta - yaw);
+
+    double newForward = r * Math.sin(theta);
+    double newStrafe = r * Math.cos(theta);
+
+    if (gamepad1.right_bumper || gamepad1.left_bumper) {
+        // Left bumper takes precedence if both are held.
+        double targetHeading = gamepad1.left_bumper
+                ? -Math.PI / 2.0
+                : Math.PI / 2.0;
+
+        double error = AngleUnit.normalizeRadians(targetHeading - yaw);
+        rotate = Math.copySign(
+                Math.min(1.0, Math.sqrt(Math.abs(error))),
+                error
+        );
     }
+
+    drive(newForward, newStrafe, rotate);
+}
 
 }
