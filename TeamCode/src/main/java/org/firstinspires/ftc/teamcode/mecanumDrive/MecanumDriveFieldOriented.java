@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.mecanumDrive;
 
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -7,8 +7,8 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.IMU;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
-@TeleOp(name = "Mecanum Drive", group = "Robot")
-public class MecanumDrive extends OpMode {
+@TeleOp(name = "Mecanum Drive Dont Use", group = "Robot")
+public class MecanumDriveFieldOriented extends OpMode {
     private DcMotor leftFrontMotor, rightFrontMotor, leftBackMotor, rightBackMotor;
     private IMU imu;
 
@@ -47,13 +47,13 @@ public class MecanumDrive extends OpMode {
                 imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES)
 );
         }
-        if(gamepad1.left_trigger > .5){
+        if(gamepad1.b){
             telemetry.addData("in field oriented mode", "false");
             drive(foward, strafe, rotate);
         }
         else{
             telemetry.addData("in field oriented mode", "true");
-            this.driveFieldRelative(foward, strafe, rotate);
+            this.driveFieldRelative(foward, strafe, rotate, imu);
         }
         telemetry.update();
     }
@@ -78,7 +78,7 @@ public class MecanumDrive extends OpMode {
         rightBackMotor.setPower(maxSpeed * (backRightPower / maxPower));
     }
 
-    public void driveFieldRelative(double forward, double strafe, double rotate) {
+    public void driveFieldRelative(double forward, double strafe, double rotate, IMU imu) {
     double yaw = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
 
     double theta = Math.atan2(forward, strafe);
@@ -87,19 +87,6 @@ public class MecanumDrive extends OpMode {
 
     double newForward = r * Math.sin(theta);
     double newStrafe = r * Math.cos(theta);
-
-    if (gamepad1.right_bumper || gamepad1.left_bumper) {
-        // Left bumper takes precedence if both are held.
-        double targetHeading = gamepad1.left_bumper
-                ? -Math.PI / 2.0
-                : Math.PI / 2.0;
-
-        double error = AngleUnit.normalizeRadians(targetHeading - yaw);
-        rotate = Math.copySign(
-                Math.min(1.0, Math.sqrt(Math.abs(error))),
-                error
-        );
-    }
 
     drive(newForward, newStrafe, rotate);
 }
