@@ -129,7 +129,6 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
          * servos work to pull elements into the intake.
          */
         rightIntakeServo.setDirection(DcMotorSimple.Direction.REVERSE);
-        windmillServo.setDirection(DcMotorSimple.Direction.REVERSE);
 
         /*
          * Tell the driver that initialization is complete.
@@ -166,7 +165,22 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
          * Note, moving the joystick forward on most gamepads results in a negative signal, so
          * we invert it before passing it to the function.
          */
-        driveFieldRelative(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
+        if (gamepad1.a) {
+            imu.resetYaw();
+            telemetry.addData(
+                "Yaw (degrees)",
+                "%.1f",
+                imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES)
+);
+        }
+        if(gamepad1.b){
+            telemetry.addData("in field oriented mode", "false");
+            mecanumDrive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
+        }
+        else{
+            telemetry.addData("in field oriented mode", "true");
+            driveFieldRelative(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
+        }
 
         /*
          * Set the intake power variable to equal the right trigger, minus the left trigger.
@@ -191,8 +205,12 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
          * change the intake power. So we need to give our launch function a chance to modify the
          * variable before we write it to our motor and servos.
          */
-
-        intake.setPower(intakePower);
+        if(gamepad1.left_bumper){
+            intake.setPower(1);
+        }
+        else{
+            intake.setPower(intakePower);
+        }
         leftIntakeServo.setPower(intakePower);
         rightIntakeServo.setPower(intakePower);
 
